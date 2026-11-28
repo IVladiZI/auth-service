@@ -1,0 +1,8 @@
+namespace AuthService.Domain.Errors;
+
+public enum BusinessErrorCode
+{
+    InvalidUserId,
+    InvalidEmail,
+    InvalidPasswordHash
+}
