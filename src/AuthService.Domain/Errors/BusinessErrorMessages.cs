@@ -7,5 +7,8 @@ public static class BusinessErrorMessages
         { BusinessErrorCode.InvalidUserId, "El ID de usuario no es válido: {0}" },
         { BusinessErrorCode.InvalidEmail, "El correo electrónico no es válido: {0}" },
         { BusinessErrorCode.InvalidPasswordHash, "La contraseña no es válida: {0}" },
+        { BusinessErrorCode.UserNotFound, "El usuario no fue encontrado: {0}" },
+        { BusinessErrorCode.UserInactive, "El usuario está inactivo: {0}" },
+        { BusinessErrorCode.UserServiceUnavailable, "El servicio de gestión de usuarios no está disponible: {0}" },
     };
 }

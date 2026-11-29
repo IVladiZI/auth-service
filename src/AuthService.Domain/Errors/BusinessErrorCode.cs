@@ -4,5 +4,8 @@ public enum BusinessErrorCode
 {
     InvalidUserId,
     InvalidEmail,
-    InvalidPasswordHash
+    InvalidPasswordHash,
+    UserNotFound,
+    UserInactive,
+    UserServiceUnavailable
 }
