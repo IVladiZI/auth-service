@@ -10,5 +10,7 @@ public static class BusinessErrorMessages
         { BusinessErrorCode.UserNotFound, "El usuario no fue encontrado: {0}" },
         { BusinessErrorCode.UserInactive, "El usuario está inactivo: {0}" },
         { BusinessErrorCode.UserServiceUnavailable, "El servicio de gestión de usuarios no está disponible: {0}" },
+        { BusinessErrorCode.WeakPassword, "La contraseña es débil: {0}" },
+        { BusinessErrorCode.CredentialAlreadyExists, "Las credenciales ya existen: {0}" },
     };
 }

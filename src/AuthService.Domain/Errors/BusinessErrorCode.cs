@@ -7,5 +7,7 @@ public enum BusinessErrorCode
     InvalidPasswordHash,
     UserNotFound,
     UserInactive,
-    UserServiceUnavailable
+    UserServiceUnavailable,
+    WeakPassword,
+    CredentialAlreadyExists
 }
