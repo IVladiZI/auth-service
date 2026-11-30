@@ -1,0 +1,249 @@
+{
+  "info": {
+    "name": "auth-service",
+    "description": "Pruebas de Auth Service. Ejecutar la carpeta Setup antes que Credentials.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Setup",
+      "item": [
+        {
+          "name": "Create User",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('documentNumber', Date.now().toString().slice(-8));",
+                  "pm.variables.set('email', 'user' + Date.now() + '@example.com');",
+                  "const now = new Date();",
+                  "const age = 25 + Math.floor(Math.random() * 21);",
+                  "const birth = new Date(Date.UTC(now.getUTCFullYear() - age, now.getUTCMonth(), now.getUTCDate()));",
+                  "pm.variables.set('birthDate', birth.toISOString().split('T')[0]);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "    const location = pm.response.headers.get('Location');",
+                  "    if (location) {",
+                  "        pm.environment.set('userId', location.split('/').pop());",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "Crea un usuario en UserManagement y guarda su Id en la variable userId. Requiere user-management-api corriendo.",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Mariscal\",\n  \"lastName\": \"Brown\",\n  \"secondLastName\": \"Lindomar\",\n  \"documentNumber\": \"{{documentNumber}}\",\n  \"email\": \"{{email}}\",\n  \"birthDate\": \"{{birthDate}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{userManagementBaseUrl}}/api/users",
+              "host": ["{{userManagementBaseUrl}}"],
+              "path": ["api", "users"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Credentials",
+      "item": [
+        {
+          "name": "Register Credential",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Body contains the credential id', function () {",
+                  "    pm.expect(pm.response.json().id).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.environment.set('credentialId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "Registra la contraseña del usuario guardado en userId. Espera 201 con el Id de la credencial.",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{authBaseUrl}}/api/auth/credentials",
+              "host": ["{{authBaseUrl}}"],
+              "path": ["api", "auth", "credentials"]
+            }
+          }
+        },
+        {
+          "name": "Register Credential - Already Exists",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 409', function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test('Error code is CredentialAlreadyExists', function () {",
+                  "    pm.expect(pm.response.json().errors[0].code).to.eql('CredentialAlreadyExists');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "Repite el registro del mismo userId. Auth lo detecta con una consulta local, sin llamar a UserManagement.",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{authBaseUrl}}/api/auth/credentials",
+              "host": ["{{authBaseUrl}}"],
+              "path": ["api", "auth", "credentials"]
+            }
+          }
+        },
+        {
+          "name": "Register Credential - Weak Password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Error code is WeakPassword', function () {",
+                  "    pm.expect(pm.response.json().errors[0].code).to.eql('WeakPassword');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "Contraseña de 4 caracteres: incumple el mínimo de 8. Se valida antes de cualquier consulta.",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"password\": \"1234\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{authBaseUrl}}/api/auth/credentials",
+              "host": ["{{authBaseUrl}}"],
+              "path": ["api", "auth", "credentials"]
+            }
+          }
+        },
+        {
+          "name": "Register Credential - User Not Found",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test('Error code is UserNotFound', function () {",
+                  "    pm.expect(pm.response.json().errors[0].code).to.eql('UserNotFound');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "userId aleatorio que no existe en UserManagement. Auth recibe 404 del otro servicio.",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{$guid}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{authBaseUrl}}/api/auth/credentials",
+              "host": ["{{authBaseUrl}}"],
+              "path": ["api", "auth", "credentials"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Resilience (manual)",
+      "item": [
+        {
+          "name": "Register Credential - Service Unavailable",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 503', function () {",
+                  "    pm.response.to.have.status(503);",
+                  "});",
+                  "pm.test('Error code is UserServiceUnavailable', function () {",
+                  "    pm.expect(pm.response.json().errors[0].code).to.eql('UserServiceUnavailable');",
+                  "});",
+                  "pm.test('Response does not leak internal exception names', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('HttpRequestException');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "MANUAL. Antes de enviarla ejecuta: docker stop user-management-api. Tarda cerca de 9 s en responder. Con el circuito abierto responde casi al instante. Al terminar: docker start user-management-api.",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{$guid}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{authBaseUrl}}/api/auth/credentials",
+              "host": ["{{authBaseUrl}}"],
+              "path": ["api", "auth", "credentials"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
